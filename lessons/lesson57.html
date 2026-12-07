@@ -102,6 +102,8 @@
         💡 图标大小统一由 <code>size</code> 控制（无 width/height 属性）；
         <code>href</code> 与 <code>primitive</code> 同时存在时 <b>href 优先</b>。
         贴地模式随地图旋转（draped），悬浮模式始终朝向相机（billboard）。
+        <code>cross</code>/<code>x</code> 图元的整体颜色由 <code>outline.color</code> 决定，此处已与着色控件联动；
+        <code>href</code> 图片图标使用 PNG 自身颜色，着色控件对它无效。
     </div>
 </div>
 
@@ -157,6 +159,11 @@
         const resource = cfg.resource === "href"
             ? { href: HREF_STAR }
             : { primitive: cfg.resource };
+        // 官方：cross/x 图元的整体颜色由 outline.color 决定，material.color 不生效；
+        // 其余 primitive/href 由 material.color 决定。故这两种图元让轮廓色跟随着色控件。
+        const outlineColor = (cfg.resource === "cross" || cfg.resource === "x")
+            ? cfg.color
+            : "#ffffff";
         return {
             type: "point-3d",
             symbolLayers: [{
@@ -164,7 +171,7 @@
                 resource: resource,
                 size: cfg.size,
                 material: { color: cfg.color },
-                outline: { color: "#ffffff", size: cfg.outline + "px" },
+                outline: { color: outlineColor, size: cfg.outline + "px" },
                 anchor: cfg.anchor,
                 angle: cfg.angle
             }]
